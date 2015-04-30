@@ -203,10 +203,11 @@ txf includes a separate class for describing and processing forms without writin
 ```php
 $form = html_form::create( $formName );
 
-$form->setTexteditRow( 'name', _L('login name') );
-$form->setPasswordRow( 'token', _L('password'), '' );
-$form->setButtonRow( 'submit', _L('Authenticate'), 'login' );
-$form->setButtonRow( 'submit', _L('Cancel'), 'cancel' );
+$form
+  ->setTexteditRow( 'name', _L('login name') )
+  ->setPasswordRow( 'token', _L('password'), '' )
+  ->setButtonRow( 'submit', _L('Authenticate'), 'login' )
+  ->setButtonRow( 'submit', _L('Cancel'), 'cancel' );
 
 if ( $form->hasInput() ) {
     if ( input::vget( 'submit' ) === 'login' ) {

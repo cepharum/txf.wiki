@@ -1,7 +1,3 @@
-# Installation
-
-Let's create a typical Hello-World-application ...
-
 ## Prerequisites
 
 ### Choose Names
@@ -164,3 +160,16 @@ Setting up server involves these tasks:
                     deny all;
             }
     }
+
+## Try it!
+
+Use your favourite browser for opening URL of your installation at 
+`http://foobar.example.com` or `http://example.com/foobar` depending on whether
+having set up application in a separate virtual host or contained in an existing
+one. Of course you need to choose different domain than `example.com` in either
+case.
+
+This will open a nearly blank page showing well-formed XHTML document reading 
+"Hello World!". By inspecting the document you will encounter a properly set of
+DOM elements ready for rendering multi-column views. The page is simply missing
+some styling, yet.

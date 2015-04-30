@@ -37,3 +37,42 @@ txf encourages to use templates for rendering output including structural inform
 ## Templates in General
 
 txf comes with a bunch of templates ready to use. As with configurations and codes any application and any theme may substitute more specific versions of those templates or add new ones to use. Templates are located using a similar fallback system preferring application- and theme-specific templates over common templates of default theme as provided as part of txf. The distributed engine is processing PHP templates.
+
+## Parameters
+
+### Selectors
+
+Scripts may take parameters as usual. However, using "selectors" is an often preferred way. Selectors are segments of requested URL's pathname appended to the invoked script's name. The set of selectors may be accessed using magic properties of class `application`.
+
+    <?php
+    namespace de\toxa\txf;
+    view::main( markup::h1( "Hello " . _1(application::current()->selectors[0], "World") . "!" ) );
+
+On requesting this script using URL `http://yourhost.com/app1/home/cepharum` the generated output will be
+
+    Hello cepharum!
+
+You may append as much selectors as you like.
+
+### Query Parameters
+
+In addition any script may take parameters _the usual way_: The URL's query is parsed as a sequence of key-value-pairs (which is efforted by PHP, of course). However, txf comes with a class `input` wrapping all access on those parameters (as well as related parameters in body of POST requests) providing several benefits such as implicit auto-typing and input validation, default values, input persistence and session integration.
+
+    <?php
+    namespace de\toxa\txf;
+    $name = input::get( "name", "World" );
+    view::main( markup::h1( "Hello " . $name . "!" ) );
+
+Using URL `/app1/home` will generate output
+
+    Hellow World!
+
+for expected input parameter was missing and thus provided default was returned instead. Using URL `/app1/home?name=cepharum` will generate output
+
+    Hello cepharum!
+
+Now using URL `/app1/home` again will keep generating output
+
+    Hello cepharum!
+
+because input::get() was automatically writing previously given value into server-side session.

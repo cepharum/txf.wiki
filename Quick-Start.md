@@ -201,9 +201,7 @@ Input processing always relies on a chain of input sources that can be adjusted 
 txf includes a separate class for describing and processing forms without writing HTML. This includes some very basic support for preventing XSRF attacks.
 
 ```php
-$form = html_form::create( $formName );
-
-$form
+$form = html_form::create( $formName )
   ->setTexteditRow( 'name', _L('login name') )
   ->setPasswordRow( 'token', _L('password'), '' )
   ->setButtonRow( 'submit', _L('Authenticate'), 'login' )

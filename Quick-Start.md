@@ -17,15 +17,16 @@ txf works with configuration files that may be extended arbitrarily. Configurati
 
 ## Scripts
 
-Accessible server-side scripts are put into root folder of every application. A script file in folder `<webroot>/app1/home.php` will be available at URL `http://yourhost.com/app1/home`. Scripts are not to be invoked directly but using some wrapper script selected by rewriting (see configuration of web servers). Thus scripts don't need to bootstrap txf and they don't have to call some final rendering to generate output. This is why the simple "Hello World!" example is actually as simple as this:
+Accessible server-side scripts are put into an application's root folder. A script file in folder `<webroot>/app1/home.php` will be available at URL `http://yourhost.com/app1/home`. Scripts are not to be invoked directly but using some wrapper script selected by rewriting (see configuration of web servers). Thus scripts don't need to bootstrap txf and they don't have to call some final rendering to generate output. This is why the simple "Hello World!" example is actually as simple as this:
 
 ```php
 <?php
-namespace de\toxa\txf;
-view::main( "Hello World!" );
+de\toxa\txf\view::main( "Hello World!" );
 ```
 
-Putting script into namespace de\toxa\txf is optional, but simplifies use of txf code. Due to wrapping scripts the runtime has been set up for e.g. autoloading classes already. That's why you may instantly start with using txf library code. In this example the class `view` is used to append some string to some viewport called `main`. After this the script ends which is causing the wrapping code to implicitly invoke output generation mapping content of viewports into regions to be embedded in templates rendering final output. That's why even this simple script isn't rendering plain text, but a well-formed HTML document.
+In opposition to this short example you are encouraged to explicitly put scripts into namespace `de\toxa\txf` as it simplifies use of txf code. 
+
+Due to wrapping scripts the runtime has been set up for e.g. autoloading classes already. That's why you may instantly start with using txf library code. In this example the class `view` is used to append some string to some viewport called `main`. After this the script ends which is causing the wrapping code to implicitly invoke output generation mapping content of viewports into regions to be embedded in templates rendering final output. That's why even this simple script isn't rendering plain text, but a well-formed HTML document.
 
 ## Output
 

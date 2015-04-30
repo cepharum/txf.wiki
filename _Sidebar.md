@@ -1,3 +1,3 @@
 - Manual
--- Installation
--- Quick Start
+  - Installation
+  - Quick Start

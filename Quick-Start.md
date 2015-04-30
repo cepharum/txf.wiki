@@ -106,10 +106,12 @@ Class `input` comes with a set of predefined input validators that implicitly de
 * `input::FORMAT_BOOL` is validating input to be boolean value ... including literal representations like 0, 1, no, yes, on, off, y, n ... returning actual boolean on match.
 * `input::FORMAT_GUID` is validating input to be UUID in hex format.
 
-    <?php
-    namespace de\toxa\txf;
-    $age = input::vget( "age", null, input::FORMAT_INTEGER );
-    var_dump( $age )
+```
+<?php
+namespace de\toxa\txf;
+$age = input::vget( "age", null, input::FORMAT_INTEGER );
+var_dump( $age )
+```
 
 Requesting this script using `/app1/home?age=34` results in output
 

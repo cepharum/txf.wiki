@@ -1,2 +1,4 @@
-# txf - A PHP-based Web Application Framework
+# txf - PHP-based Web Application Framework
 
+- [[Manual]]
+- [[Examples]]

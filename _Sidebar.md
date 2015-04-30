@@ -1,3 +1,3 @@
-- Manual
-  - Installation
-  - Quick Start
+- [[Manual]]
+  - [[Installation]]
+  - [[Quick Start]]

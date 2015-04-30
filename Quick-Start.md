@@ -25,6 +25,16 @@ Accessible server-side scripts are put into root folder of every application. A 
 
 Putting script into namespace de\toxa\txf is optional, but simplifies use of txf code. Due to wrapping scripts the runtime has been set up for e.g. autoloading classes already. That's why you may instantly start with using txf library code. In this example the class `view` is used to append some string to some viewport called `main`. After this the script ends which is causing the wrapping code to implicitly invoke output generation mapping content of viewports into regions to be embedded in templates rendering final output. That's why even this simple script isn't rendering plain text, but a well-formed HTML document.
 
+## Output
+
+As demonstrated before scripts always render HTML output from _viewports_. However, any direct output is captured as well. That's why script may render code without regards to class `view` and viewports managed there.
+
+    <?php
+    namespace de\toxa\txf;
+    var_dump( "Hello World!" );
+
+This will generate HTML document containing output of `var_dump()`. If your script is rendering something else but HTML you might disable implicit output by either rendering explicitly by invoking `view::render()` or by invoking `view::engine()->disableOutput()`.
+
 ## Micro Templates
 
 txf encourages to use templates for rendering output including structural information. The class `markup` is providing access on templates generating commonly useful HTML fragments.
@@ -58,6 +68,8 @@ You may append as much selectors as you like.
 
 In addition any script may take parameters _the usual way_: The URL's query is parsed as a sequence of key-value-pairs (which is efforted by PHP, of course). However, txf comes with a class `input` wrapping all access on those parameters (as well as related parameters in body of POST requests) providing several benefits such as implicit auto-typing and input validation, default values, input persistence and session integration.
 
+#### Default Values and Parameter Persistence
+
     <?php
     namespace de\toxa\txf;
     $name = input::get( "name", "World" );
@@ -75,4 +87,57 @@ Now using URL `/app1/home` again will keep generating output
 
     Hello cepharum!
 
-because input::get() was automatically writing previously given value into server-side session.
+because input::get() was automatically writing previously given value into server-side session. This may be prevented by using different method for accessing parameter:
+
+    <?php
+    namespace de\toxa\txf;
+    $name = input::vget( "name", "World" );
+    view::main( markup::h1( "Hello " . $name . "!" ) );
+
+The `v` in method's name `vget` stands for _volatile_. However, this is preventing `input` from writing actual input parameters to session, only. It isn't dropping any parameters existing there due to using `input::get()` before.
+
+#### Validation and Optional Parameters
+
+Class `input` comes with a set of predefined input validators that implicitly deliver values of proper type. The validator is selected in third argument to method `input::get()`.
+
+* `input::FORMAT_STRING` is the default validator, actually not validating that much.
+* `input::FORMAT_KEYWORD` is validating strings containing usual keywords - starting with a letter or underscore followed by zero or more letters, digits or underscores.
+* `input::FORMAT_INTEGER` is validating input to be integer value returning actual integer on match.
+* `input::FORMAT_BOOL` is validating input to be boolean value ... including literal representations like 0, 1, no, yes, on, off, y, n ... returning actual boolean on match.
+* `input::FORMAT_GUID` is validating input to be UUID in hex format.
+
+    <?php
+    namespace de\toxa\txf;
+    $age = input::vget( "age", null, input::FORMAT_INTEGER );
+    var_dump( $age )
+
+Requesting this script using `/app1/home?age=34` results in output
+
+    int(34)
+
+Using some invalid URL like `/app1/home?age=SELECT+bad+FROM+table` results in error due to input is missing default, actual input is invalid according to selected validator and parameter is implicitly considered _required parameter_. Parameters might be optional, of course:
+
+    <?php
+    namespace de\toxa\txf;
+    $age = input::vget( "age", null, input::FORMAT_INTEGER, true );
+    var_dump( $age )
+
+This is rendering
+
+    NULL
+
+The provided input is still considered invalid, but there is no error for the parameter might pass the whole configured chain of input sources without retrieving any actual input.
+
+##### Custom Validators
+
+Third argument may take string containing Perl-compatible regular expression to be used for validation, always resulting in a string on matching. Further options include providing custom callbacks for preparing input values prior to validation and/or for converting validated input to some specific type of value.
+
+#### Sources
+
+Input processing always relies on a chain of input sources that can be adjusted and extended by configuration and by runtime code. By default input processing checks these sources sequentially:
+
+1. If request is a POST-request: `$_POST`
+2. `$_GET`
+3. server-side session for persistent parameters
+4. configuration file (yes, default parameters might be defined in configuration, too)
+5. default given in arguments to `input::get()` or `input::vget()`
